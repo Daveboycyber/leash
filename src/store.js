@@ -3,7 +3,12 @@ import path from "node:path";
 import { defaultPolicy } from "./policy.js";
 
 function statePath() {
-  return process.env.LEASH_STATE_PATH || path.join(process.cwd(), ".leash", "state.json");
+  if (process.env.LEASH_STATE_PATH) return process.env.LEASH_STATE_PATH;
+  // Vercel / serverless: only /tmp is writable
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join("/tmp", "leash-state.json");
+  }
+  return path.join(process.cwd(), ".leash", "state.json");
 }
 
 export function loadState() {
