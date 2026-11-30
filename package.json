@@ -1,0 +1,13 @@
+{
+  "name": "leash",
+  "version": "0.1.0",
+  "description": "AgentWare 2026 — research agent under a hard policy leash",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/cli.js",
+    "demo": "node src/cli.js --goal \"Summarize https://example.com in three bullets\"",
+    "demo:block": "node src/cli.js --freeze --goal \"Should not run\"",
+    "test": "node --test test/*.test.js"
+  }
+}
