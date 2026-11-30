@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Leash — AgentWare</title>
+<style>
+:root { --bg:#0c0f0d; --card:#141a16; --ink:#e8e4d4; --muted:#8a9488; --accent:#a3b56a; --danger:#c4785a; --line:#2a332c; }
+*{box-sizing:border-box} body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);}
+main{max-width:720px;margin:0 auto;padding:2rem 1.25rem;}
+h1{font-size:1.4rem;margin:0 0 .25rem} .sub{color:var(--muted);margin-bottom:1.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1rem}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.35rem}
+textarea{width:100%;background:#0a0d0b;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:.65rem .75rem;font:inherit;min-height:88px}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+button{border:0;border-radius:8px;padding:.55rem 1rem;font-weight:600;cursor:pointer}
+.primary{background:var(--accent);color:#111} .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.danger{background:var(--danger);color:#111}
+pre{white-space:pre-wrap;word-break:break-word;font:12px/1.4 ui-monospace,monospace;margin:0}
+.ok{color:var(--accent)} .bad{color:var(--danger)}
+.meter{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:.5rem}
+.meter>i{display:block;height:100%;background:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Leash</h1>
+  <p class="sub">Research agent under a hard policy leash · AgentWare Open Track</p>
+  <div class="card" id="statusCard">Loading status…</div>
+  <div class="card">
+    <label for="goal">Goal</label>
+    <textarea id="goal">Summarize https://example.com in three short bullets.</textarea>
+    <div class="row">
+      <button class="primary" type="button" id="runBtn">Run unattended</button>
+      <button class="danger" type="button" id="freezeBtn">Freeze (kill switch)</button>
+      <button class="ghost" type="button" id="unfreezeBtn">Unfreeze</button>
+    </div>
+  </div>
+  <div class="card"><pre id="out">Ready.</pre></div>
+</main>
+<script>
+const out = document.getElementById('out');
+const statusCard = document.getElementById('statusCard');
+async function refreshStatus(){
+  const s = await fetch('/api/status').then(r=>r.json());
+  const pct = Math.min(100, Math.round(100*(s.usage?.spent||0)/(s.policy?.maxDaily||1)));
+  statusCard.innerHTML = '<div><b>Policy</b> · frozen: <span class="'+(s.policy.frozen?'bad':'ok')+'">'+
+    s.policy.frozen+'</span> · spent '+(s.usage?.spent||0)+' / '+s.policy.maxDaily+
+    ' · mock: '+s.mock+'</div><div class="meter"><i style="width:'+pct+'%"></i></div>';
+}
+async function post(path, body){
+  const r = await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):'{}'});
+  return r.json();
+}
+document.getElementById('runBtn').onclick = async () => {
+  out.textContent = 'Running…';
+  try {
+    const data = await post('/api/run',{goal: document.getElementById('goal').value});
+    out.textContent = JSON.stringify(data,null,2);
+  } catch (e) { out.textContent = String(e); }
+  refreshStatus();
+};
+document.getElementById('freezeBtn').onclick = async () => { await post('/api/freeze'); refreshStatus(); out.textContent='Frozen.'; };
+document.getElementById('unfreezeBtn').onclick = async () => { await post('/api/unfreeze'); refreshStatus(); out.textContent='Unfrozen.'; };
+refreshStatus();
+</script>
+</body>
+</html>
