@@ -6,6 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node src/cli.js",
+    "web": "node src/server.js",
     "demo": "node src/cli.js --goal \"Summarize https://example.com in three bullets\"",
     "demo:block": "node src/cli.js --freeze --goal \"Should not run\"",
     "test": "node --test test/*.test.js"
