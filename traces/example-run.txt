@@ -1,0 +1,12 @@
+[leash] mock=true frozen=false goal="Summarize https://example.com in three bullets"
+--- TRACE ---
+[model +2] FINAL: (mock) Task complete. Key points extracted from tool output under policy.
+--- FINAL ---
+(mock) Task complete. Key points extracted from tool output under policy.
+--- SUMMARY ---
+{
+  "status": "ok",
+  "totalCost": 2,
+  "usage": { "day": "2026-11-30", "spent": 2 },
+  "mock": true
+}
