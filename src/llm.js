@@ -1,4 +1,4 @@
-/** OpenAI-compatible chat. If LEASH_API_KEY is missing, mock mode is used (no network). */
+/** OpenAI-compatible chat. If LEASH_API_KEY is missing, mock mode is used (no model network). */
 
 export function mockMode() {
   return !process.env.LEASH_API_KEY;
@@ -7,16 +7,24 @@ export function mockMode() {
 export async function chat(messages) {
   if (mockMode()) {
     const last = messages[messages.length - 1]?.content || "";
-    if (/FINAL:/i.test(last) || messages.some((m) => /tool result/i.test(m.content || ""))) {
-      return "FINAL: (mock) Task complete. Key points extracted from tool output under policy.";
+    const joined = messages.map((m) => m.content || "").join("\n");
+    const hadToolResult = /Tool result \(/i.test(joined);
+
+    // After a tool returns, finish.
+    if (hadToolResult) {
+      return "FINAL: (mock) Done. Used tool output under policy; key points noted.";
     }
-    if (/https?:\/\//i.test(last) || /fetch/i.test(last)) {
-      const m = last.match(/https?:\/\/[^\s)]+/);
-      return `TOOL: fetch ${m ? m[0] : "https://example.com"}`;
+
+    // Prefer fetch when a URL is present in the conversation.
+    const urlMatch = joined.match(/https?:\/\/[^\s)\]"']+/i);
+    if (urlMatch) {
+      return `TOOL: fetch ${urlMatch[0]}`;
     }
-    if (/\d+\s*[+\-*/]/i.test(last)) {
+
+    if (/\d+\s*[+\-*/]/.test(last)) {
       return "TOOL: calculate 15*0.2";
     }
+
     return "FINAL: (mock) No external tools required. Ready under policy.";
   }
 
